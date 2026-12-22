@@ -51,6 +51,7 @@ private struct AudioDeviceEntry: TimelineEntry {
     let rows: [AudioDeviceRow]
     var readFailed = false
     var switchFailed = false
+    var isPreview = false
 }
 
 private struct AudioDeviceProvider: TimelineProvider {
@@ -67,7 +68,7 @@ private struct AudioDeviceProvider: TimelineProvider {
         var preferences = AudioDevicePreferences()
         preferences.updateDevices(devices, for: direction)
         let rows = preferences.rows(available: devices, for: direction, order: .widget)
-        return AudioDeviceEntry(date: .now, rows: rows)
+        return AudioDeviceEntry(date: .now, rows: rows, isPreview: true)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (AudioDeviceEntry) -> Void) {
@@ -166,9 +167,13 @@ private struct AudioDeviceWidgetView: View {
                     .minimumScaleFactor(0.75)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                refreshButton
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Refresh audio \(direction.deviceType)s")
+                if entry.isPreview {
+                    refreshIcon
+                } else {
+                    refreshButton
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Refresh audio \(direction.deviceType)s")
+                }
             }
 
             if entry.readFailed {
@@ -216,11 +221,15 @@ private struct AudioDeviceWidgetView: View {
 
     private func deviceRow(_ device: AudioDeviceRow) -> some View {
         Group {
-            switch direction {
-            case .output:
-                Button(intent: SwitchAudioOutputIntent(outputUID: device.id)) { deviceLabel(device) }
-            case .input:
-                Button(intent: SwitchAudioInputIntent(inputUID: device.id)) { deviceLabel(device) }
+            if entry.isPreview {
+                deviceLabel(device)
+            } else {
+                switch direction {
+                case .output:
+                    Button(intent: SwitchAudioOutputIntent(outputUID: device.id)) { deviceLabel(device) }
+                case .input:
+                    Button(intent: SwitchAudioInputIntent(inputUID: device.id)) { deviceLabel(device) }
+                }
             }
         }
         .buttonStyle(.plain)
