@@ -8,36 +8,16 @@ Einen Moment runs on **Apple silicon Macs with macOS 15 or later**. Building it 
 
 ## Quick start
 
-From the repository root, build and launch with Apple’s standalone Command Line Tools. If needed, install them with `xcode-select --install`.
+Open [EinenMoment.xcodeproj](EinenMoment.xcodeproj) in Xcode, select **EinenMoment → My Mac**, and press **⌘R**. To show saved hotkeys and pins in desktop widgets, follow the [Xcode signing steps](#enable-hotkeys-and-pins-in-widgets).
+
+You can also build from the repository root with Apple’s standalone Command Line Tools. Install them with `xcode-select --install` if needed. This build keeps hotkeys and pins in the menu bar only.
 
 ```sh
 ./scripts/build-clt.sh
 open "DerivedData/CLT/Einen Moment.app"
 ```
 
-With full Xcode, open [EinenMoment.xcodeproj](EinenMoment.xcodeproj), select **EinenMoment → My Mac**, and press **⌘R**.
-
 Click the speaker in the menu bar, choose **Output** or **Input**, then click a device. A circle behind its icon marks the current default. Turn on **Open at Login** to launch the app when you sign in.
-
-Both builds support device switching from widgets. To share pins and hotkeys with widgets, follow the [Xcode signing steps](#enable-hotkeys-and-pins-in-widgets).
-
-## Install with Homebrew
-
-The Homebrew cask builds Einen Moment locally with Apple’s standalone Command Line Tools and installs it in `/Applications` so macOS can discover the desktop widgets. Use a current version of Homebrew.
-
-If you installed the old formula, quit Einen Moment and run `brew uninstall --formula einen-moment` first. The formula and cask both provide the `einen-moment` command.
-
-```sh
-brew tap einen-moment/apps https://github.com/snark-sr/einen-moment.git
-brew install --cask einen-moment/apps/einen-moment
-einen-moment
-```
-
-If Homebrew requests trust, review [the cask](Casks/einen-moment.rb) and the [build script](scripts/build-clt.sh). Run `brew trust --cask einen-moment/apps/einen-moment` and retry the install if you trust the source.
-
-The app and widget are signed ad hoc. The build needs no Apple account or full Xcode. Launch the app once before adding widgets. Gallery previews show sample devices and Fn labels. The installed Homebrew widgets can’t read your saved hotkeys or pins. To show those on the desktop, use the [signed Xcode build](#enable-hotkeys-and-pins-in-widgets).
-
-Quit the app before `brew upgrade --cask einen-moment`, then run `einen-moment` again. macOS may ask for Accessibility access again after an upgrade. To remove the app, run `brew uninstall --cask einen-moment`.
 
 ## Pins
 
@@ -68,7 +48,7 @@ The app stores preferences on your Mac. When Fn shortcuts are enabled, it checks
 
 After launching the app, Control-click the desktop and choose **Edit Widgets → Einen Moment**. Add **Audio Output**, **Audio Input**, or both in Small, Medium, or Large. Click a device to switch or use the refresh button to update the list. Both actions work after you quit the menu bar app.
 
-Widgets show connected devices. A vertical bar marks the current default, which takes the last visible row if it would otherwise be hidden. With sharing enabled, hotkey groups appear in key order, followed by unassigned devices alphabetically. A connected pin appears alone with a pin icon.
+Gallery previews show sample devices and Fn labels. Desktop widgets show connected devices. A vertical bar marks the current default, which takes the last visible row if it would otherwise be hidden. With sharing enabled, hotkey groups appear in key order, followed by unassigned devices alphabetically. A connected pin appears alone with a pin icon.
 
 ### Enable hotkeys and pins in widgets
 
@@ -87,9 +67,7 @@ The default local build supports hotkeys and pins in the menu bar and device swi
 
 4. Build and run the app again. It publishes saved hotkeys and pins to the App Group. If an installed widget still uses an older build, follow the [widget refresh steps](AGENTS.md#refresh-desktop-widgets-after-a-debug-build).
 
-## Maintaining the Homebrew build
-
-To test a committed checkout locally, use `brew tap einen-moment/apps "file://$PWD"` from the repository root with no existing tap of that name. The cask builds the tap’s committed `main` branch. For each release, update the cask version to match `MARKETING_VERSION.CURRENT_PROJECT_VERSION` in `Version.xcconfig`. Publish the cask and sources together on `main`.
+## Maintaining the standalone build
 
 Xcode generates separate App Intents metadata for the app and extension. After editing `EinenMomentWidgets/EinenMomentIntents.swift` or changing the module names, run `./scripts/update-intent-metadata.sh` with full Xcode and commit the updated files in `Packaging/`. The standalone build verifies the intent source checksum before packaging.
 
