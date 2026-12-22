@@ -1,0 +1,11 @@
+.DS_Store
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+generated_images/
+Signing.local.xcconfig
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.p8
